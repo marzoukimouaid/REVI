@@ -1,0 +1,110 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  color-scheme: dark;
+  --bg: #080c12;
+  --surface: #0d1320;
+  --surface-2: #121929;
+  --border: #1e2d42;
+  --border-bright: #2a3f5c;
+  --text: #c8d8ec;
+  --text-muted: #7a94aa;
+  --text-dim: #4a6278;
+  --accent: #00e5a0;
+  --accent-dim: rgba(0, 229, 160, 0.08);
+  --blue: #3d8ef8;
+  --red: #f05252;
+  --yellow: #f0b429;
+  --purple: #a78bfa;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: "Inter", system-ui, sans-serif;
+  background: radial-gradient(circle at top, rgba(0, 229, 160, 0.08), transparent 45%),
+    linear-gradient(180deg, #05070b 0%, #0a1019 30%, #080c12 100%);
+  color: var(--text);
+}
+
+#root {
+  min-height: 100vh;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+.fade-up > * {
+  animation: fadeUp 0.4s ease both;
+}
+
+.fade-up > *:nth-child(2) {
+  animation-delay: 0.05s;
+}
+
+.fade-up > *:nth-child(3) {
+  animation-delay: 0.1s;
+}
+
+.fade-up > *:nth-child(4) {
+  animation-delay: 0.15s;
+}
+
+.scrollbar-hidden {
+  scrollbar-width: none;
+}
+
+.scrollbar-hidden::-webkit-scrollbar {
+  display: none;
+}
+
+.gradient-border {
+  position: relative;
+  border: 1px solid var(--border);
+}
+
+.gradient-border::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  padding: 1px;
+  background: linear-gradient(140deg, rgba(0, 229, 160, 0.18), rgba(61, 142, 248, 0.18));
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  border-radius: inherit;
+  pointer-events: none;
+}
+
+.skeleton {
+  background: linear-gradient(110deg, #0f1726 8%, #131d30 18%, #0f1726 33%);
+  background-size: 200% 100%;
+  animation: shimmer 1.6s ease infinite;
+}
+
+/* loading overlay animations */
+@keyframes progressMove {
+  0% { transform: translateX(-30%); opacity: 0.2 }
+  50% { transform: translateX(10%); opacity: 0.9 }
+  100% { transform: translateX(120%); opacity: 0 }
+}
+
+.animate-progress {
+  background: linear-gradient(90deg, rgba(0,229,160,0.9), rgba(61,142,248,0.9));
+  transform: translateX(-30%);
+  animation: progressMove 1.1s ease-in-out infinite;
+}
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
+.animate-spin { animation: spin 1s linear infinite; }
+

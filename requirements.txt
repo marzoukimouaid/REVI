@@ -1,0 +1,16 @@
+langchain
+langgraph
+langchain_groq
+langchain-ollama
+flask
+flask-cors
+python-dotenv
+dotenv
+uvicorn
+Flask-SQLAlchemy
+flask-jwt-extended
+flask-cors
+marshmallow
+PyJWT
+requests
+cryptography
