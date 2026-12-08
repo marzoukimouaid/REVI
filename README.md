@@ -29,6 +29,19 @@ Every setting is an environment variable with the `REVI_` prefix. They are check
 | `REVI_LOG_LEVEL` | `INFO` | `DEBUG`, `INFO`, `WARNING` or `ERROR`. Logs are JSON lines on standard error. |
 | `REVI_API_HOST` | `127.0.0.1` | The address the API listens on. |
 | `REVI_API_PORT` | `8000` | The port the API listens on. |
+| `REVI_LLM_BASE_URL` | `http://127.0.0.1:11434/v1` | Any OpenAI-compatible endpoint. The default is Ollama on this machine. |
+| `REVI_LLM_MODEL` | none | The model to call. Needed only by the commands that call a model. |
+| `REVI_LLM_API_KEY` | none | The endpoint's key. It is sent only over `https://` or to this machine, and never logged or stored. |
+| `REVI_LLM_LIMITS` | no limits | The key's rate limits as JSON, for example `{"requests_per_minute": 30, "tokens_per_day": 1000000}`. Also `tokens_per_minute` and `requests_per_day`. |
+| `REVI_LLM_TIMEOUT_S` | `120` | Seconds to wait for one response. |
+
+## Asking a model
+
+`revi llm` asks the configured model one question and prints the answer with its token usage. Every call is recorded in the database, so asking the same question again is answered from the recording, and `--replay` answers only from recordings, without the network. It needs a migrated database (`uv run revi migrate`) and the database settings above.
+
+```bash
+REVI_LLM_MODEL=qwen2.5:0.5b uv run revi llm "What is the capital of Tunisia?"
+```
 
 ## Development
 

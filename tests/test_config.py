@@ -76,3 +76,38 @@ def test_environment_defaults_to_production(monkeypatch: pytest.MonkeyPatch) -> 
 
     with pytest.raises(ConfigError, match="REVI_DATABASE_URL"):
         load_settings()
+
+
+@pytest.mark.parametrize(
+    ("base_url", "refused"),
+    [
+        ("http://llm.example.com/v1", True),
+        ("https://llm.example.com/v1", False),
+        ("http://127.0.0.1:11434/v1", False),
+    ],
+)
+def test_an_llm_key_is_never_sent_unencrypted_to_another_host(
+    monkeypatch: pytest.MonkeyPatch, base_url: str, refused: bool
+) -> None:
+    monkeypatch.setenv("REVI_ENV", "development")
+    monkeypatch.setenv("REVI_DATABASE_URL", DEV_URL)
+    monkeypatch.setenv("REVI_LLM_BASE_URL", base_url)
+    monkeypatch.setenv("REVI_LLM_API_KEY", "csk-0123456789abcdefghij")
+
+    if refused:
+        with pytest.raises(ConfigError, match=r"REVI_LLM_API_KEY: .*https") as refusal:
+            load_settings()
+        assert "csk-" not in str(refusal.value)
+    else:
+        assert load_settings().llm_api_key is not None
+
+
+def test_llm_limits_are_read_as_json(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setenv("REVI_ENV", "development")
+    monkeypatch.setenv("REVI_DATABASE_URL", DEV_URL)
+    monkeypatch.setenv("REVI_LLM_LIMITS", '{"requests_per_minute": 30, "tokens_per_day": 1000000}')
+
+    limits = load_settings().llm_limits
+
+    assert (limits.requests_per_minute, limits.tokens_per_day) == (30, 1_000_000)
+    assert limits.tokens_per_minute is None

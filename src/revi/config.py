@@ -11,8 +11,11 @@ from pydantic import Field, SecretStr, ValidationError, ValidationInfo, field_va
 from pydantic_core import PydanticCustomError
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
+from revi.llm import Limits
+
 ENV_PREFIX = "REVI_"
 MIN_PRODUCTION_PASSWORD = 16
+LOOPBACK_HOSTS = frozenset({"localhost", "127.0.0.1", "::1"})
 
 
 class ConfigError(Exception):
@@ -28,6 +31,11 @@ class Settings(BaseSettings):
     log_level: Literal["DEBUG", "INFO", "WARNING", "ERROR"] = "INFO"
     api_host: str = "127.0.0.1"  # Compose sets 0.0.0.0 inside the container
     api_port: int = Field(default=8000, ge=1, le=65535)
+    llm_base_url: str = "http://127.0.0.1:11434/v1"  # Ollama on this machine
+    llm_model: str | None = None  # needed only by the commands that call a model
+    llm_api_key: SecretStr | None = None
+    llm_limits: Limits = Limits()  # JSON, e.g. {"requests_per_minute": 30}
+    llm_timeout_s: float = Field(default=120.0, gt=0)
 
     @field_validator("database_url")
     @classmethod
@@ -44,6 +52,28 @@ class Settings(BaseSettings):
                 "unsafe_setting",
                 "in production the database password must be at least {minimum} characters",
                 {"minimum": MIN_PRODUCTION_PASSWORD},
+            )
+        return value
+
+    @field_validator("llm_base_url")
+    @classmethod
+    def _llm_base_url_is_http(cls, value: str) -> str:
+        url = urlsplit(value)
+        if url.scheme not in ("http", "https") or not url.hostname:
+            raise PydanticCustomError("invalid_setting", "must be an http:// or https:// URL")
+        return value
+
+    @field_validator("llm_api_key")
+    @classmethod
+    def _llm_api_key_travels_encrypted(
+        cls, value: SecretStr | None, info: ValidationInfo
+    ) -> SecretStr | None:
+        if value is None or "llm_base_url" not in info.data:
+            return value
+        url = urlsplit(str(info.data["llm_base_url"]))
+        if url.scheme != "https" and url.hostname not in LOOPBACK_HOSTS:
+            raise PydanticCustomError(
+                "unsafe_setting", "a key is sent only to an https:// endpoint or to this machine"
             )
         return value
 

@@ -99,3 +99,24 @@ def test_api_serves_health_and_logs_json(database_url: str) -> None:
     assert body == {"status": "ok", "database": "reachable"}
     logs = [json.loads(line) for line in stderr.splitlines()]
     assert any("GET /healthz" in log["message"] for log in logs)
+
+
+def test_llm_needs_a_model_setting(database_url: str) -> None:
+    result = run_revi(
+        "llm", "What is 2 + 2?", env={"REVI_ENV": "development", "REVI_DATABASE_URL": database_url}
+    )
+
+    assert result.returncode == 2
+    assert "REVI_LLM_MODEL: missing" in result.stderr
+
+
+def test_llm_in_replay_mode_fails_cleanly_without_a_recording(database_url: str) -> None:
+    env = {"REVI_ENV": "development", "REVI_DATABASE_URL": database_url, "REVI_LLM_MODEL": "m"}
+    assert run_revi("migrate", env=env).returncode == 0
+
+    result = run_revi("llm", "--replay", "What is 2 + 2?", env=env)
+
+    assert result.returncode == 1
+    [log] = [json.loads(line) for line in result.stderr.splitlines()]
+    assert log["level"] == "ERROR"
+    assert "no recording" in log["message"]
