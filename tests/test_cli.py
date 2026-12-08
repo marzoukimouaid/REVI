@@ -7,9 +7,12 @@ import subprocess
 import sys
 import time
 import urllib.request
+from pathlib import Path
 
 import psycopg
 import pytest
+
+from conftest import FixtureRepo
 
 
 def revi_env(settings: dict[str, str]) -> dict[str, str]:
@@ -120,3 +123,67 @@ def test_llm_in_replay_mode_fails_cleanly_without_a_recording(database_url: str)
     [log] = [json.loads(line) for line in result.stderr.splitlines()]
     assert log["level"] == "ERROR"
     assert "no recording" in log["message"]
+
+
+IMAGE_ID = "sha256:" + "0" * 64
+NO_DATABASE = {"REVI_ENV": "development", "REVI_DATABASE_URL": "postgresql://revi@localhost/revi"}
+
+
+def write_bundle(path: Path, base: str, head: str) -> Path:
+    test = "from calc import add\n\ndef test_add():\n    assert add(1, 2) == 3\n"
+    bundle = {
+        "repo": "owner/calc",
+        "base": base,
+        "head": head,
+        "tests": {"test_revi.py": test},
+        "repeats": 1,
+        "config": {"install": "true", "test": "python -m pytest"},
+        "time_limit_s": 300,
+    }
+    path.write_text(json.dumps(bundle))
+    return path
+
+
+@pytest.mark.slow
+def test_execute_runs_a_bundle_and_prints_its_results(
+    fixture_repo: FixtureRepo, sandbox_image: str, tmp_path: Path
+) -> None:
+    base = fixture_repo.commit({"calc.py": "def add(a, b):\n    return a + b\n"})
+    head = fixture_repo.commit({"calc.py": "def add(a, b):\n    return a - b\n"})
+    bundle = write_bundle(tmp_path / "bundle.json", base, head)
+
+    result = run_revi(
+        "execute",
+        str(bundle),
+        "--source",
+        str(fixture_repo.path),
+        "--image",
+        sandbox_image,
+        env=NO_DATABASE,
+    )
+
+    assert result.returncode == 0, result.stderr
+    results = json.loads(result.stdout)
+    assert [results["base"][0]["outcome"], results["head"][0]["outcome"]] == ["passed", "failed"]
+
+
+def test_execute_fails_cleanly_on_a_commit_the_repository_does_not_have(
+    fixture_repo: FixtureRepo, tmp_path: Path
+) -> None:
+    fixture_repo.commit({"calc.py": "def add(a, b):\n    return a + b\n"})
+    bundle = write_bundle(tmp_path / "bundle.json", "a" * 40, "b" * 40)
+
+    result = run_revi(
+        "execute",
+        str(bundle),
+        "--source",
+        str(fixture_repo.path),
+        "--image",
+        IMAGE_ID,
+        env=NO_DATABASE,
+    )
+
+    assert result.returncode == 1
+    [log] = [json.loads(line) for line in result.stderr.splitlines()]
+    assert "is not in the repository" in log["message"]
+    assert "is not in the repository" in json.loads(result.stdout)["error"]

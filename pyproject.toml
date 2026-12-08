@@ -39,7 +39,9 @@ select = [
 ]
 
 [tool.ruff.lint.per-file-ignores]
-"tests/**" = ["S101", "S603"]  # asserts; subprocess calls with fixed argv
+"tests/**" = ["S101", "S603", "S607"]  # asserts; subprocess calls with fixed argv
+"src/revi/executor.py" = ["S603", "S607"]  # git and docker, by name, with validated argv
+"src/revi/sandbox.py" = ["S602", "S603"]  # the repository's own commands, inside the sandbox
 
 [tool.pyright]
 include = ["src", "tests"]
@@ -51,6 +53,7 @@ venv = ".venv"
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 addopts = ["-ra", "--strict-markers"]
+markers = ["slow: runs real Docker containers"]
 
 [dependency-groups]
 dev = [

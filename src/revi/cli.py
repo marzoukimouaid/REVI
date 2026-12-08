@@ -1,5 +1,6 @@
 """The revi command: `revi api` serves the API, `revi migrate` brings the schema up to date,
-`revi llm` asks the configured model one question and records the call.
+`revi llm` asks the configured model one question and records the call, `revi execute` runs a
+bundle of tests in Docker against a local clone and prints the results.
 
 Settings are loaded before anything else, so a missing or unsafe setting stops the process
 with a readable message and exit status 2.
@@ -11,15 +12,17 @@ import logging
 import sys
 from collections.abc import Callable, Sequence
 from dataclasses import asdict
+from pathlib import Path
 from typing import NamedTuple
 
 import psycopg
 import uvicorn
-from pydantic import BaseModel
+from pydantic import BaseModel, ValidationError
 
 from revi import db
 from revi.api import create_app
 from revi.config import ConfigError, Settings, load_settings
+from revi.executor import Bundle, DockerExecutor, ExecutionError
 from revi.llm import BudgetScope, Endpoint, LLMClient, LLMError, Message, RateLimiter
 from revi.logs import configure_logging
 from revi.migrations import MigrationError, migrate
@@ -88,6 +91,36 @@ def _llm_arguments(parser: argparse.ArgumentParser) -> None:
     parser.add_argument("--replay", action="store_true", help="answer only from recorded calls")
 
 
+def _execute(_: Settings, args: argparse.Namespace) -> int:
+    try:
+        bundle = Bundle.model_validate_json(Path(args.bundle).read_bytes())
+    except (OSError, ValidationError) as error:
+        print(f"REVI cannot read the bundle.\n{error}", file=sys.stderr)
+        return 2
+    try:
+        executor = DockerExecutor(Path(args.source), args.image)
+    except ValueError as error:
+        print(f"REVI cannot run the bundle.\n  --image: {error}", file=sys.stderr)
+        return 2
+    try:
+        results = executor.execute(bundle)
+    except ExecutionError as error:
+        log.error("execution failed: %s", error)
+        # The detail is the sandbox's words: JSON-escaped on stdout, never in the logs.
+        print(json.dumps({"error": str(error), "detail": error.detail}))
+        return 1
+    print(results.model_dump_json(indent=2))
+    return 0
+
+
+def _execute_arguments(parser: argparse.ArgumentParser) -> None:
+    parser.add_argument("bundle", help="the bundle, as a JSON file")
+    parser.add_argument("--source", required=True, help="a local git clone of the repository")
+    parser.add_argument(
+        "--image", required=True, help="the repository's Docker image, by id or digest"
+    )
+
+
 class Command(NamedTuple):
     help: str
     run: Callable[[Settings, argparse.Namespace], int]
@@ -98,6 +131,9 @@ COMMANDS = {
     "api": Command("serve the webhook and dashboard API", _api),
     "migrate": Command("apply the database migrations not yet applied", _migrate),
     "llm": Command("ask the configured model one question, recorded", _llm, _llm_arguments),
+    "execute": Command(
+        "run a bundle in Docker against a local clone", _execute, _execute_arguments
+    ),
 }
 
 
