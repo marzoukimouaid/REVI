@@ -1,23 +1,63 @@
 [project]
-name = "github-pr-code-reviewer"
+name = "revi"
 version = "0.1.0"
-description = "Add your description here"
+description = "Evidence-gated review of Python pull requests"
 readme = "README.md"
-requires-python = ">=3.12"
+requires-python = ">=3.12,<3.13"
 dependencies = [
-    "cryptography>=46.0.5",
-    "dotenv>=0.9.9",
-    "flask>=3.1.2",
-    "flask-cors>=4.0.0",
-    "flask-jwt-extended>=4.7.1",
-    "flask-sqlalchemy>=3.1.1",
-    "langchain>=1.2.10",
-    "langchain-groq>=1.1.2",
-    "langchain-ollama>=1.0.1",
-    "langgraph>=1.0.8",
-    "marshmallow>=4.2.2",
-    "pyjwt>=2.11.0",
-    "python-dotenv>=1.2.1",
-    "requests>=2.32.5",
-    "uvicorn>=0.40.0",
+    "fastapi>=0.165.2",
+    "httpx2>=2.18.1",
+    "psycopg[binary]>=3.3.10",
+    "pydantic>=2.14.4",
+    "pydantic-settings>=2.16.4",
+    "uvicorn>=0.56.0",
+]
+
+[project.scripts]
+revi = "revi.cli:main"
+
+[build-system]
+requires = ["uv_build>=0.13.9,<0.14"]
+build-backend = "uv_build"
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+src = ["src", "tests"]
+
+[tool.ruff.lint]
+select = [
+  "E",   # pycodestyle errors
+  "W",   # pycodestyle warnings
+  "F",   # pyflakes
+  "I",   # isort
+  "UP",  # pyupgrade
+  "B",   # bugbear
+  "S",   # bandit
+  "SIM", # simplify
+  "RUF", # ruff-specific
+]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["S101", "S603", "S607"]  # asserts; subprocess calls with fixed argv
+"src/revi/executor.py" = ["S603", "S607"]  # git and docker, by name, with validated argv
+"src/revi/sandbox.py" = ["S602", "S603"]  # the repository's own commands, inside the sandbox
+
+[tool.pyright]
+include = ["src", "tests"]
+pythonVersion = "3.12"
+typeCheckingMode = "strict"
+venvPath = "."
+venv = ".venv"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = ["-ra", "--strict-markers"]
+markers = ["slow: runs real Docker containers"]
+
+[dependency-groups]
+dev = [
+    "pyright>=1.1.414",
+    "pytest>=9.2.0",
+    "ruff>=0.17.6",
 ]
