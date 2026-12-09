@@ -34,6 +34,7 @@ Every setting is an environment variable with the `REVI_` prefix. They are check
 | `REVI_LLM_API_KEY` | none | The endpoint's key. It is sent only over `https://` or to this machine, and never logged or stored. |
 | `REVI_LLM_LIMITS` | no limits | The key's rate limits as JSON, for example `{"requests_per_minute": 30, "tokens_per_day": 1000000}`. Also `tokens_per_minute` and `requests_per_day`. |
 | `REVI_LLM_TIMEOUT_S` | `120` | Seconds to wait for one response. |
+| `REVI_GITHUB_TOKEN` | none | A GitHub token for reading public repositories. Needed only to mine pull requests. |
 
 ## Asking a model
 
@@ -41,6 +42,14 @@ Every setting is an environment variable with the `REVI_` prefix. They are check
 
 ```bash
 REVI_LLM_MODEL=qwen2.5:0.5b uv run revi llm "What is the capital of Tunisia?"
+```
+
+## Mining pull requests
+
+`revi mine` finds a benchmark repository's runnable pull requests: recently merged, not by a bot, changing Python source, with 10 to 300 changed lines, and with tests that pass 3 times out of 3 at base and at head in the repository's pinned Docker environment. It keeps at most 12, writes them to the repository's pairs file with every other pull request and the reason it was left out, and prints them. A repository is a directory under `bench/repos`, holding its configuration and the Dockerfile of its environment: adding one takes no code.
+
+```bash
+REVI_GITHUB_TOKEN=$(gh auth token) uv run revi mine bench/repos/packaging
 ```
 
 ## Development

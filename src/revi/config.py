@@ -36,6 +36,7 @@ class Settings(BaseSettings):
     llm_api_key: SecretStr | None = None
     llm_limits: Limits = Limits()  # JSON, e.g. {"requests_per_minute": 30}
     llm_timeout_s: float = Field(default=120.0, gt=0)
+    github_token: SecretStr | None = None  # needed only by `revi mine`; read-only is enough
 
     @field_validator("database_url")
     @classmethod

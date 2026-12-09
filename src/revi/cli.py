@@ -1,6 +1,7 @@
 """The revi command: `revi api` serves the API, `revi migrate` brings the schema up to date,
 `revi llm` asks the configured model one question and records the call, `revi execute` runs a
-bundle of tests in Docker against a local clone and prints the results.
+bundle of tests in Docker against a local clone and prints the results, `revi mine` finds a
+benchmark repository's runnable pull requests and writes them to its pairs.json.
 
 Settings are loaded before anything else, so a missing or unsafe setting stops the process
 with a readable message and exit status 2.
@@ -19,7 +20,7 @@ import psycopg
 import uvicorn
 from pydantic import BaseModel, ValidationError
 
-from revi import db
+from revi import db, miner
 from revi.api import create_app
 from revi.config import ConfigError, Settings, load_settings
 from revi.executor import Bundle, DockerExecutor, ExecutionError
@@ -121,6 +122,47 @@ def _execute_arguments(parser: argparse.ArgumentParser) -> None:
     )
 
 
+def _mine(settings: Settings, args: argparse.Namespace) -> int:
+    if settings.github_token is None:
+        print("REVI cannot mine pull requests.\n  REVI_GITHUB_TOKEN: missing", file=sys.stderr)
+        return 2
+    directory = Path(args.repo)
+    try:
+        spec = miner.load_spec(directory)
+    except miner.MinerError as error:
+        print(error, file=sys.stderr)
+        return 2
+    clone = Path(args.clones).expanduser() / spec.github
+    try:
+        image = miner.build_image(directory)
+        with miner.github_client(settings.github_token.get_secret_value()) as http:
+            candidates, listed_out = miner.list_candidates(http, spec)
+        remote = f"https://github.com/{spec.github}.git"
+        executor = DockerExecutor(clone, image)
+        pairs, checked_out = miner.select_pairs(candidates, clone, remote, executor, spec)
+    except miner.MinerError as error:
+        log.error("mining failed: %s", error)
+        return 1
+    found = miner.PairsFile(
+        repo=spec.github,
+        merged_since=spec.merged_since,
+        image=image,
+        pairs=pairs,
+        excluded=sorted(listed_out + checked_out, key=lambda e: e.number, reverse=True),
+    )
+    (directory / "pairs.json").write_text(found.model_dump_json(indent=2) + "\n")
+    # JSON-escaped: titles are the pull request authors' words.
+    print(json.dumps([pair.model_dump(mode="json") for pair in pairs], indent=2))
+    return 0
+
+
+def _mine_arguments(parser: argparse.ArgumentParser) -> None:
+    parser.add_argument("repo", help="the repository's directory, holding repo.toml and Dockerfile")
+    parser.add_argument(
+        "--clones", default="~/.cache/revi/clones", help="where the repositories are cloned"
+    )
+
+
 class Command(NamedTuple):
     help: str
     run: Callable[[Settings, argparse.Namespace], int]
@@ -134,6 +176,7 @@ COMMANDS = {
     "execute": Command(
         "run a bundle in Docker against a local clone", _execute, _execute_arguments
     ),
+    "mine": Command("find a benchmark repository's runnable pull requests", _mine, _mine_arguments),
 }
 
 

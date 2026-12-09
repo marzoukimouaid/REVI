@@ -187,3 +187,11 @@ def test_execute_fails_cleanly_on_a_commit_the_repository_does_not_have(
     [log] = [json.loads(line) for line in result.stderr.splitlines()]
     assert "is not in the repository" in log["message"]
     assert "is not in the repository" in json.loads(result.stdout)["error"]
+
+
+def test_mine_needs_a_github_token() -> None:
+    result = run_revi("mine", "bench/repos/packaging", env=NO_DATABASE)
+
+    assert result.returncode == 2
+    assert "REVI_GITHUB_TOKEN: missing" in result.stderr
+    assert "Traceback" not in result.stderr

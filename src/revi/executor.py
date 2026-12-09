@@ -17,7 +17,7 @@ import tempfile
 import time
 import uuid
 from pathlib import Path, PurePosixPath
-from typing import IO, Literal
+from typing import IO, Literal, Protocol
 
 from pydantic import BaseModel, ConfigDict, Field, ValidationError, field_validator
 
@@ -119,6 +119,13 @@ def parse_results(raw: bytes, repeats: int) -> Results:
     if len(results.base) != repeats or len(results.head) != repeats:
         raise ExecutionError("the results do not have one entry per repeat")
     return results
+
+
+class Executor(Protocol):
+    """Runs a bundle's tests at base and at head. Raises ExecutionError when there are no
+    results."""
+
+    def execute(self, bundle: Bundle) -> Results: ...
 
 
 class DockerExecutor:
