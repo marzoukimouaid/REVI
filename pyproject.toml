@@ -44,6 +44,7 @@ select = [
 "src/revi/miner.py" = ["S603", "S607"]  # git and docker, by name, with validated argv
 "src/revi/twins.py" = ["S603", "S607"]  # git and claude, by name, with validated argv
 "src/revi/sandbox.py" = ["S602", "S603"]  # the repository's own commands, inside the sandbox
+"prototypes/**" = ["S101", "S603"]  # throwaway scripts: assert-based self-checks, fixed argv
 
 [tool.pyright]
 include = ["src", "tests"]

@@ -122,7 +122,7 @@ Comments are rendered from templates: the evidence type, a one-sentence finding,
 
 ### Models
 
-- **Primary**, used for every reported result: a local model run through Ollama, pinned by file hash, at temperature 0. It is Qwen3.5-9B at 4-bit unless the model smoke test picks otherwise. The one alternative to try is a larger mixture-of-experts model with its experts in system RAM.
+- **Primary**, used for every reported result: a local model run through Ollama, pinned by file hash, at temperature 0. It is Qwen3.5-9B at 4-bit (Ollama's `qwen3.5:9b`), chosen by the model smoke test (D-27). The pin is in `src/revi/config.py`.
 - **Secondary**: the best model on the roomiest free tier (Cerebras when checked in December 2026). It runs once, on the test split.
 - **Live**: the deployment VM has no GPU, so live reviews use the secondary model with the owner's key.
 - Every LLM call fits in 12K input tokens. The agent fetches functions (their bodies and callers), never whole files.

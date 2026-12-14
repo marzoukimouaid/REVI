@@ -14,6 +14,12 @@ from pydantic_settings import BaseSettings, SettingsConfigDict
 from revi.llm import Limits
 
 ENV_PREFIX = "REVI_"
+# The primary model (D-27), pinned by the sha256 of its weights file. Ollama names the file by
+# this hash and checks it when pulling.
+# shortcut: nothing compares the served model to the pin yet; the benchmark runner must, before
+# it records a result.
+PRIMARY_MODEL = "qwen3.5:9b"
+PRIMARY_MODEL_SHA256 = "02d45dc1cf451ba2475ac33b301c2dd8f985abe4c182ce04a1f2f5bf0260278d"
 MIN_PRODUCTION_PASSWORD = 16
 LOOPBACK_HOSTS = frozenset({"localhost", "127.0.0.1", "::1"})
 

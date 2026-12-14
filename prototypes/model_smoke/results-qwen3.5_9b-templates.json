@@ -1,0 +1,82 @@
+{
+  "model": "qwen3.5:9b",
+  "test_templates": true,
+  "weights_sha256": "02d45dc1cf451ba2475ac33b301c2dd8f985abe4c182ce04a1f2f5bf0260278d",
+  "ollama_version": "0.40.22",
+  "quantization": "Q4_K_M",
+  "temperature": 0.0,
+  "actions": 14,
+  "valid_after_repair": 14,
+  "valid_share": 1.0,
+  "endpoint_errors": 0,
+  "reproduced": 3,
+  "twins": 3,
+  "outcome": "go",
+  "results": [
+    {
+      "name": "parse_version",
+      "actions": [
+        "write_test",
+        "run_test",
+        "conclude"
+      ],
+      "valid": 3,
+      "invalid": 0,
+      "errors": 0,
+      "test_runs": 1,
+      "conclusion": "crash: The pull request breaks versions with fewer than three parts by trying to unpack all three components unconditionally, causing an IndexError on head but not on base.",
+      "reproduced": true,
+      "gate": "crash",
+      "last_run": "head 0/3/0, base 3/0/0 (pass/fail/error), innermost head frame ('mod.py', 5)",
+      "last_test": "import pytest\n\nimport mod\nfrom mod import *\n\n\ndef test_revi():\n    assert (mod.parse_version('1.2')) == ((1, 2, 0))\n",
+      "input_tokens": 2547,
+      "output_tokens": 977,
+      "seconds": 29.1
+    },
+    {
+      "name": "chunked",
+      "actions": [
+        "read_symbol",
+        "write_test",
+        "run_test",
+        "write_test",
+        "write_test",
+        "run_test",
+        "conclude"
+      ],
+      "valid": 7,
+      "invalid": 0,
+      "errors": 0,
+      "test_runs": 2,
+      "conclusion": "regression: the pull request changed the range bound from len(items) to len(items) - size + 1, causing items at the end that don't form a complete chunk to be dropped",
+      "reproduced": true,
+      "gate": "regression",
+      "last_run": "head 0/3/0, base 3/0/0 (pass/fail/error), innermost head frame ('test_revi.py', 8)",
+      "last_test": "import pytest\n\nimport mod\nfrom mod import *\n\n\ndef test_revi():\n    assert (chunked([1,2,3,4,5], 2)) == ([[1,2],[3,4],[5]])\n",
+      "input_tokens": 6482,
+      "output_tokens": 4258,
+      "seconds": 116.7
+    },
+    {
+      "name": "mean",
+      "actions": [
+        "read_symbol",
+        "write_test",
+        "run_test",
+        "conclude"
+      ],
+      "valid": 4,
+      "invalid": 0,
+      "errors": 0,
+      "test_runs": 1,
+      "conclusion": "regression: The pull request removed the empty-input check, causing mean([]) to raise ZeroDivisionError on head instead of returning None as it does on base.",
+      "reproduced": true,
+      "gate": "crash",
+      "last_run": "head 0/3/0, base 3/0/0 (pass/fail/error), innermost head frame ('mod.py', 4)",
+      "last_test": "import pytest\n\nimport mod\nfrom mod import *\n\n\ndef test_revi():\n    assert (mod.mean([])) == (None)\n",
+      "input_tokens": 3095,
+      "output_tokens": 608,
+      "seconds": 19.6
+    }
+  ]
+}

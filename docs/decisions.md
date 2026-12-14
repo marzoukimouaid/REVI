@@ -236,3 +236,24 @@ Facts quoted here (free-tier limits, pull request counts, published scores) were
   - The test split is frozen before any tuning starts. The calendar used to guarantee this; now the tuning ticket is blocked by the test-split ticket.
   - Public bring-your-own-key onboarding, auto-resolving comments and feedback collection, which led the cut order, remain outside v1.
 - **Why:** the owner works on REVI at their own pace and in their own order, so dates in the plan would be fiction. The order that matters for correctness lives in the blocking edges instead.
+
+### D-27 · 2026-12-14 · Model smoke test: Qwen3.5-9B passes
+- **Decision:** the primary model is Qwen3.5-9B at 4-bit (Ollama's `qwen3.5:9b`, quantization Q4_K_M), pinned by the sha256 of its weights file, `02d45dc1cf451ba2475ac33b301c2dd8f985abe4c182ce04a1f2f5bf0260278d`. This settles the choice that D-07 left to the smoke test, under the rule in D-22 and D-26. The verification loop of D-08 is unchanged.
+- **Numbers:** these come from the prototype in `prototypes/model_smoke`, run once per mode on three hand-made buggy twins, with the model served by Ollama at temperature 0. The results files sit next to the script and record the weights hash, the Ollama version and the quantization.
+
+  | Mode | Valid actions after one repair | Twins reproduced | Gate |
+  |---|---|---|---|
+  | Free-form test files (as designed) | 14 of 14 (100%) | 1 of 3 | go |
+  | Test templates (the first fallback) | 14 of 14 (100%) | 3 of 3 | go |
+
+  A twin counts as reproduced only when the model concludes with evidence and the gate, deciding the evidence type itself, accepts the last test run.
+- **Why:** the design as it stands passes the rule fixed before the run. Neither fallback is triggered, and the larger mixture-of-experts model and the hosted model were not tried.
+- **Input for the verification loop:**
+  - Templates reproduced all three twins. Free-form test files reproduced one.
+  - The free-form misses had the same cause. The model bundled the test that shows the bug with other tests whose expectations were wrong on base, so the file failed on both sides and nothing counted as evidence.
+  - An earlier draft of the script, whose prompt differed mainly in how one line was wrapped, failed the gate in free-form mode. Its results file was overwritten, so this is a caution, not a measurement: on three toy twins, the free-form result is fragile.
+  - Whether `write_test` should take templates is left to the verification-loop ticket, to decide on the dev split.
+- **Caveats:**
+  - Three toy twins make a smoke test, not a measurement.
+  - Tests ran in a temporary directory on the laptop, not in a container, because Docker isn't installed there yet.
+  - Nothing yet checks the served model against the pin.
