@@ -1,0 +1,1041 @@
+{
+  "repo": "pypa/packaging",
+  "merged_since": "2026-06-01",
+  "image": "sha256:98c8276b10b024b44559dd920f8dc356eaca65103f4f5af159ed16835b6999a2",
+  "pairs": [
+    {
+      "number": 1614,
+      "title": "refactor: simplify SPDX suffix and Linux prefix parsing",
+      "merged_at": "2026-12-08T21:22:57Z",
+      "base": "97acbde30c9855f2e963b574a6b73df4ded2198c",
+      "head": "50e73289f4b19d9eb932fbc3b688e6df2f6a7f97",
+      "changed_lines": 19
+    },
+    {
+      "number": 1403,
+      "title": "fix(markers): reject backslashes in marker values",
+      "merged_at": "2026-12-02T14:30:42Z",
+      "base": "a00861f4cb12f5705a95e277862cdcd7387abfde",
+      "head": "b269e9376ac31ae2b460888447b66cf1b2a02569",
+      "changed_lines": 36
+    },
+    {
+      "number": 1564,
+      "title": "perf(ranges): store the plain flag on VersionRange",
+      "merged_at": "2026-11-23T03:51:48Z",
+      "base": "b8ecefd3f425c09d0e843b9263314a5d51a3e276",
+      "head": "a12fc96658f52ef5a45a4838d816f8c0f4674d81",
+      "changed_lines": 30
+    },
+    {
+      "number": 1563,
+      "title": "perf(ranges): reuse the least version above a boundary",
+      "merged_at": "2026-11-20T22:41:29Z",
+      "base": "98f4f0222baf952260dbf99bc2c7a0bba06caa1a",
+      "head": "ecec2140494cf5616b0f471702eb50fca5ce04fb",
+      "changed_lines": 78
+    },
+    {
+      "number": 1562,
+      "title": "perf(ranges): skip unused `BoundaryVersion` for `~=`",
+      "merged_at": "2026-11-20T22:39:06Z",
+      "base": "98f4f0222baf952260dbf99bc2c7a0bba06caa1a",
+      "head": "67c8b81b81ef9479a84e3845fe13bafaaeef0726",
+      "changed_lines": 19
+    },
+    {
+      "number": 1556,
+      "title": "perf(ranges): skip canonicalization for non-dev singletons",
+      "merged_at": "2026-11-20T21:34:27Z",
+      "base": "cf2cdf099375f7e208168cd2d8880699aeef0583",
+      "head": "100c9250a089f42e0e19efa63e07e6bb3f079ef7",
+      "changed_lines": 16
+    },
+    {
+      "number": 1558,
+      "title": "perf(ranges): fast path empty range checks by using version cached keys when available",
+      "merged_at": "2026-11-20T20:45:28Z",
+      "base": "cf2cdf099375f7e208168cd2d8880699aeef0583",
+      "head": "28fdabb7d03abba8248049fa1189bf1155299dc7",
+      "changed_lines": 42
+    },
+    {
+      "number": 1555,
+      "title": "fix: free-threaded wheel tags when a generic ABI comes first",
+      "merged_at": "2026-11-19T21:32:35Z",
+      "base": "f91ea7931fa551eb498ca2cdf5644dbbf20bcbc6",
+      "head": "ae1487b6ef0b24cf468f78444c84dbe08d9875c1",
+      "changed_lines": 32
+    },
+    {
+      "number": 1554,
+      "title": "fix: defer formatting parse exception messages",
+      "merged_at": "2026-11-18T19:47:39Z",
+      "base": "6a69a83d8d89c6a01d554a8ad1b420cbb45fb4bc",
+      "head": "719ae99ca4b12cd768bb29eae223d6125f2424d0",
+      "changed_lines": 46
+    },
+    {
+      "number": 1551,
+      "title": "perf(ranges): keep closures out of VersionRange._build",
+      "merged_at": "2026-11-17T17:43:05Z",
+      "base": "2a23b52ea95a064fb0183523d542486dfc2f86a7",
+      "head": "83177cfa16d10f4b9274928f63be5700b2f7fbca",
+      "changed_lines": 43
+    },
+    {
+      "number": 1547,
+      "title": "feat: expose syntax error details on InvalidRequirement and InvalidMarker",
+      "merged_at": "2026-11-16T21:43:21Z",
+      "base": "882c95dccf1228673a10d81ab4d4ed398d942ed4",
+      "head": "764badb0238d08e46dc3a3b91e370422103a2b7b",
+      "changed_lines": 102
+    },
+    {
+      "number": 1545,
+      "title": "perf(parser): skip repeated requirement whitespace checks",
+      "merged_at": "2026-11-16T21:10:23Z",
+      "base": "882c95dccf1228673a10d81ab4d4ed398d942ed4",
+      "head": "c44c6bc65c0493feae7a933f675d64a68f302fe6",
+      "changed_lines": 48
+    }
+  ],
+  "excluded": [
+    {
+      "number": 1610,
+      "reason": "3 changed lines, outside 10 to 300"
+    },
+    {
+      "number": 1606,
+      "reason": "5 changed lines, outside 10 to 300"
+    },
+    {
+      "number": 1602,
+      "reason": "changes no Python source"
+    },
+    {
+      "number": 1598,
+      "reason": "authored by a bot"
+    },
+    {
+      "number": 1597,
+      "reason": "authored by a bot"
+    },
+    {
+      "number": 1576,
+      "reason": "changes no Python source"
+    },
+    {
+      "number": 1575,
+      "reason": "changes no Python source"
+    },
+    {
+      "number": 1572,
+      "reason": "changes no Python source"
+    },
+    {
+      "number": 1571,
+      "reason": "9 changed lines, outside 10 to 300"
+    },
+    {
+      "number": 1570,
+      "reason": "changes no Python source"
+    },
+    {
+      "number": 1568,
+      "reason": "818 changed lines, outside 10 to 300"
+    },
+    {
+      "number": 1566,
+      "reason": "changes no Python source"
+    },
+    {
+      "number": 1565,
+      "reason": "changes no Python source"
+    },
+    {
+      "number": 1553,
+      "reason": "changes no Python source"
+    },
+    {
+      "number": 1550,
+      "reason": "changes no Python source"
+    },
+    {
+      "number": 1548,
+      "reason": "391 changed lines, outside 10 to 300"
+    },
+    {
+      "number": 1544,
+      "reason": "not checked: 12 pairs were already found"
+    },
+    {
+      "number": 1543,
+      "reason": "changes no Python source"
+    },
+    {
+      "number": 1542,
+      "reason": "not checked: 12 pairs were already found"
+    },
+    {
+      "number": 1541,
+      "reason": "changes no Python source"
+    },
+    {
+      "number": 1539,
+      "reason": "not checked: 12 pairs were already found"
+    },
+    {
+      "number": 1538,
+      "reason": "not checked: 12 pairs were already found"
+    },
+    {
+      "number": 1536,
+      "reason": "not checked: 12 pairs were already found"
+    },
+    {
+      "number": 1535,
+      "reason": "changes no Python source"
+    },
+    {
+      "number": 1531,
+      "reason": "not checked: 12 pairs were already found"
+    },
+    {
+      "number": 1529,
+      "reason": "not checked: 12 pairs were already found"
+    },
+    {
+      "number": 1528,
+      "reason": "changes no Python source"
+    },
+    {
+      "number": 1527,
+      "reason": "not checked: 12 pairs were already found"
+    },
+    {
+      "number": 1526,
+      "reason": "changes no Python source"
+    },
+    {
+      "number": 1525,
+      "reason": "not checked: 12 pairs were already found"
+    },
+    {
+      "number": 1524,
+      "reason": "not checked: 12 pairs were already found"
+    },
+    {
+      "number": 1523,
+      "reason": "not checked: 12 pairs were already found"
+    },
+    {
+      "number": 1522,
+      "reason": "7 changed lines, outside 10 to 300"
+    },
+    {
+      "number": 1520,
+      "reason": "not checked: 12 pairs were already found"
+    },
+    {
+      "number": 1519,
+      "reason": "not checked: 12 pairs were already found"
+    },
+    {
+      "number": 1517,
+      "reason": "2 changed lines, outside 10 to 300"
+    },
+    {
+      "number": 1516,
+      "reason": "not checked: 12 pairs were already found"
+    },
+    {
+      "number": 1515,
+      "reason": "not checked: 12 pairs were already found"
+    },
+    {
+      "number": 1514,
+      "reason": "not checked: 12 pairs were already found"
+    },
+    {
+      "number": 1513,
+      "reason": "not checked: 12 pairs were already found"
+    },
+    {
+      "number": 1511,
+      "reason": "not checked: 12 pairs were already found"
+    },
+    {
+      "number": 1510,
+      "reason": "not checked: 12 pairs were already found"
+    },
+    {
+      "number": 1508,
+      "reason": "changes no Python source"
+    },
+    {
+      "number": 1507,
+      "reason": "not checked: 12 pairs were already found"
+    },
+    {
+      "number": 1506,
+      "reason": "not checked: 12 pairs were already found"
+    },
+    {
+      "number": 1504,
+      "reason": "427 changed lines, outside 10 to 300"
+    },
+    {
+      "number": 1495,
+      "reason": "not checked: 12 pairs were already found"
+    },
+    {
+      "number": 1494,
+      "reason": "not checked: 12 pairs were already found"
+    },
+    {
+      "number": 1493,
+      "reason": "changes no Python source"
+    },
+    {
+      "number": 1492,
+      "reason": "not checked: 12 pairs were already found"
+    },
+    {
+      "number": 1491,
+      "reason": "9 changed lines, outside 10 to 300"
+    },
+    {
+      "number": 1490,
+      "reason": "changes no Python source"
+    },
+    {
+      "number": 1488,
+      "reason": "7 changed lines, outside 10 to 300"
+    },
+    {
+      "number": 1485,
+      "reason": "not checked: 12 pairs were already found"
+    },
+    {
+      "number": 1484,
+      "reason": "authored by a bot"
+    },
+    {
+      "number": 1483,
+      "reason": "authored by a bot"
+    },
+    {
+      "number": 1481,
+      "reason": "not checked: 12 pairs were already found"
+    },
+    {
+      "number": 1479,
+      "reason": "changes no Python source"
+    },
+    {
+      "number": 1477,
+      "reason": "311 changed lines, outside 10 to 300"
+    },
+    {
+      "number": 1475,
+      "reason": "not checked: 12 pairs were already found"
+    },
+    {
+      "number": 1473,
+      "reason": "351 changed lines, outside 10 to 300"
+    },
+    {
+      "number": 1471,
+      "reason": "not checked: 12 pairs were already found"
+    },
+    {
+      "number": 1469,
+      "reason": "705 changed lines, outside 10 to 300"
+    },
+    {
+      "number": 1463,
+      "reason": "changes no Python source"
+    },
+    {
+      "number": 1462,
+      "reason": "not checked: 12 pairs were already found"
+    },
+    {
+      "number": 1460,
+      "reason": "not checked: 12 pairs were already found"
+    },
+    {
+      "number": 1459,
+      "reason": "not checked: 12 pairs were already found"
+    },
+    {
+      "number": 1458,
+      "reason": "439 changed lines, outside 10 to 300"
+    },
+    {
+      "number": 1457,
+      "reason": "not checked: 12 pairs were already found"
+    },
+    {
+      "number": 1456,
+      "reason": "changes no Python source"
+    },
+    {
+      "number": 1454,
+      "reason": "not checked: 12 pairs were already found"
+    },
+    {
+      "number": 1450,
+      "reason": "not checked: 12 pairs were already found"
+    },
+    {
+      "number": 1446,
+      "reason": "3 changed lines, outside 10 to 300"
+    },
+    {
+      "number": 1444,
+      "reason": "changes no Python source"
+    },
+    {
+      "number": 1443,
+      "reason": "changes no Python source"
+    },
+    {
+      "number": 1442,
+      "reason": "changes no Python source"
+    },
+    {
+      "number": 1441,
+      "reason": "changes no Python source"
+    },
+    {
+      "number": 1439,
+      "reason": "not checked: 12 pairs were already found"
+    },
+    {
+      "number": 1438,
+      "reason": "not checked: 12 pairs were already found"
+    },
+    {
+      "number": 1436,
+      "reason": "not checked: 12 pairs were already found"
+    },
+    {
+      "number": 1433,
+      "reason": "authored by a bot"
+    },
+    {
+      "number": 1432,
+      "reason": "authored by a bot"
+    },
+    {
+      "number": 1430,
+      "reason": "not checked: 12 pairs were already found"
+    },
+    {
+      "number": 1429,
+      "reason": "not checked: 12 pairs were already found"
+    },
+    {
+      "number": 1427,
+      "reason": "4 changed lines, outside 10 to 300"
+    },
+    {
+      "number": 1423,
+      "reason": "changes no Python source"
+    },
+    {
+      "number": 1414,
+      "reason": "changes no Python source"
+    },
+    {
+      "number": 1412,
+      "reason": "not checked: 12 pairs were already found"
+    },
+    {
+      "number": 1411,
+      "reason": "not checked: 12 pairs were already found"
+    },
+    {
+      "number": 1407,
+      "reason": "changes no Python source"
+    },
+    {
+      "number": 1402,
+      "reason": "authored by a bot"
+    },
+    {
+      "number": 1401,
+      "reason": "authored by a bot"
+    },
+    {
+      "number": 1400,
+      "reason": "changes no Python source"
+    },
+    {
+      "number": 1393,
+      "reason": "not checked: 12 pairs were already found"
+    },
+    {
+      "number": 1392,
+      "reason": "not checked: 12 pairs were already found"
+    },
+    {
+      "number": 1391,
+      "reason": "changes no Python source"
+    },
+    {
+      "number": 1390,
+      "reason": "changes no Python source"
+    },
+    {
+      "number": 1389,
+      "reason": "changes no Python source"
+    },
+    {
+      "number": 1388,
+      "reason": "changes no Python source"
+    },
+    {
+      "number": 1387,
+      "reason": "changes no Python source"
+    },
+    {
+      "number": 1386,
+      "reason": "changes no Python source"
+    },
+    {
+      "number": 1385,
+      "reason": "changes no Python source"
+    },
+    {
+      "number": 1384,
+      "reason": "9 changed lines, outside 10 to 300"
+    },
+    {
+      "number": 1383,
+      "reason": "changes no Python source"
+    },
+    {
+      "number": 1382,
+      "reason": "4 changed lines, outside 10 to 300"
+    },
+    {
+      "number": 1381,
+      "reason": "changes no Python source"
+    },
+    {
+      "number": 1380,
+      "reason": "changes no Python source"
+    },
+    {
+      "number": 1379,
+      "reason": "not checked: 12 pairs were already found"
+    },
+    {
+      "number": 1378,
+      "reason": "not checked: 12 pairs were already found"
+    },
+    {
+      "number": 1377,
+      "reason": "not checked: 12 pairs were already found"
+    },
+    {
+      "number": 1376,
+      "reason": "not checked: 12 pairs were already found"
+    },
+    {
+      "number": 1372,
+      "reason": "not checked: 12 pairs were already found"
+    },
+    {
+      "number": 1371,
+      "reason": "not checked: 12 pairs were already found"
+    },
+    {
+      "number": 1369,
+      "reason": "6 changed lines, outside 10 to 300"
+    },
+    {
+      "number": 1368,
+      "reason": "6 changed lines, outside 10 to 300"
+    },
+    {
+      "number": 1367,
+      "reason": "not checked: 12 pairs were already found"
+    },
+    {
+      "number": 1366,
+      "reason": "not checked: 12 pairs were already found"
+    },
+    {
+      "number": 1365,
+      "reason": "not checked: 12 pairs were already found"
+    },
+    {
+      "number": 1362,
+      "reason": "not checked: 12 pairs were already found"
+    },
+    {
+      "number": 1361,
+      "reason": "changes no Python source"
+    },
+    {
+      "number": 1360,
+      "reason": "not checked: 12 pairs were already found"
+    },
+    {
+      "number": 1358,
+      "reason": "authored by a bot"
+    },
+    {
+      "number": 1357,
+      "reason": "authored by a bot"
+    },
+    {
+      "number": 1356,
+      "reason": "not checked: 12 pairs were already found"
+    },
+    {
+      "number": 1355,
+      "reason": "changes no Python source"
+    },
+    {
+      "number": 1354,
+      "reason": "not checked: 12 pairs were already found"
+    },
+    {
+      "number": 1353,
+      "reason": "changes no Python source"
+    },
+    {
+      "number": 1351,
+      "reason": "not checked: 12 pairs were already found"
+    },
+    {
+      "number": 1349,
+      "reason": "not checked: 12 pairs were already found"
+    },
+    {
+      "number": 1347,
+      "reason": "not checked: 12 pairs were already found"
+    },
+    {
+      "number": 1346,
+      "reason": "not checked: 12 pairs were already found"
+    },
+    {
+      "number": 1345,
+      "reason": "not checked: 12 pairs were already found"
+    },
+    {
+      "number": 1344,
+      "reason": "not checked: 12 pairs were already found"
+    },
+    {
+      "number": 1343,
+      "reason": "changes no Python source"
+    },
+    {
+      "number": 1342,
+      "reason": "5 changed lines, outside 10 to 300"
+    },
+    {
+      "number": 1341,
+      "reason": "3 changed lines, outside 10 to 300"
+    },
+    {
+      "number": 1339,
+      "reason": "changes no Python source"
+    },
+    {
+      "number": 1336,
+      "reason": "changes no Python source"
+    },
+    {
+      "number": 1334,
+      "reason": "not checked: 12 pairs were already found"
+    },
+    {
+      "number": 1332,
+      "reason": "not checked: 12 pairs were already found"
+    },
+    {
+      "number": 1330,
+      "reason": "not checked: 12 pairs were already found"
+    },
+    {
+      "number": 1329,
+      "reason": "not checked: 12 pairs were already found"
+    },
+    {
+      "number": 1328,
+      "reason": "not checked: 12 pairs were already found"
+    },
+    {
+      "number": 1327,
+      "reason": "not checked: 12 pairs were already found"
+    },
+    {
+      "number": 1324,
+      "reason": "changes no Python source"
+    },
+    {
+      "number": 1320,
+      "reason": "not checked: 12 pairs were already found"
+    },
+    {
+      "number": 1319,
+      "reason": "not checked: 12 pairs were already found"
+    },
+    {
+      "number": 1317,
+      "reason": "not checked: 12 pairs were already found"
+    },
+    {
+      "number": 1316,
+      "reason": "not checked: 12 pairs were already found"
+    },
+    {
+      "number": 1314,
+      "reason": "not checked: 12 pairs were already found"
+    },
+    {
+      "number": 1313,
+      "reason": "not checked: 12 pairs were already found"
+    },
+    {
+      "number": 1311,
+      "reason": "1361 changed lines, outside 10 to 300"
+    },
+    {
+      "number": 1310,
+      "reason": "not checked: 12 pairs were already found"
+    },
+    {
+      "number": 1308,
+      "reason": "authored by a bot"
+    },
+    {
+      "number": 1307,
+      "reason": "authored by a bot"
+    },
+    {
+      "number": 1306,
+      "reason": "not checked: 12 pairs were already found"
+    },
+    {
+      "number": 1305,
+      "reason": "not checked: 12 pairs were already found"
+    },
+    {
+      "number": 1303,
+      "reason": "2 changed lines, outside 10 to 300"
+    },
+    {
+      "number": 1302,
+      "reason": "not checked: 12 pairs were already found"
+    },
+    {
+      "number": 1301,
+      "reason": "not checked: 12 pairs were already found"
+    },
+    {
+      "number": 1300,
+      "reason": "not checked: 12 pairs were already found"
+    },
+    {
+      "number": 1299,
+      "reason": "not checked: 12 pairs were already found"
+    },
+    {
+      "number": 1298,
+      "reason": "574 changed lines, outside 10 to 300"
+    },
+    {
+      "number": 1297,
+      "reason": "not checked: 12 pairs were already found"
+    },
+    {
+      "number": 1295,
+      "reason": "not checked: 12 pairs were already found"
+    },
+    {
+      "number": 1291,
+      "reason": "not checked: 12 pairs were already found"
+    },
+    {
+      "number": 1281,
+      "reason": "not checked: 12 pairs were already found"
+    },
+    {
+      "number": 1280,
+      "reason": "4 changed lines, outside 10 to 300"
+    },
+    {
+      "number": 1279,
+      "reason": "changes no Python source"
+    },
+    {
+      "number": 1278,
+      "reason": "not checked: 12 pairs were already found"
+    },
+    {
+      "number": 1277,
+      "reason": "not checked: 12 pairs were already found"
+    },
+    {
+      "number": 1276,
+      "reason": "not checked: 12 pairs were already found"
+    },
+    {
+      "number": 1275,
+      "reason": "changes no Python source"
+    },
+    {
+      "number": 1274,
+      "reason": "8 changed lines, outside 10 to 300"
+    },
+    {
+      "number": 1273,
+      "reason": "8 changed lines, outside 10 to 300"
+    },
+    {
+      "number": 1272,
+      "reason": "changes no Python source"
+    },
+    {
+      "number": 1271,
+      "reason": "4 changed lines, outside 10 to 300"
+    },
+    {
+      "number": 1270,
+      "reason": "1893 changed lines, outside 10 to 300"
+    },
+    {
+      "number": 1268,
+      "reason": "not checked: 12 pairs were already found"
+    },
+    {
+      "number": 1267,
+      "reason": "3607 changed lines, outside 10 to 300"
+    },
+    {
+      "number": 1266,
+      "reason": "not checked: 12 pairs were already found"
+    },
+    {
+      "number": 1265,
+      "reason": "not checked: 12 pairs were already found"
+    },
+    {
+      "number": 1264,
+      "reason": "not checked: 12 pairs were already found"
+    },
+    {
+      "number": 1262,
+      "reason": "changes no Python source"
+    },
+    {
+      "number": 1261,
+      "reason": "changes no Python source"
+    },
+    {
+      "number": 1260,
+      "reason": "changes no Python source"
+    },
+    {
+      "number": 1259,
+      "reason": "not checked: 12 pairs were already found"
+    },
+    {
+      "number": 1258,
+      "reason": "4 changed lines, outside 10 to 300"
+    },
+    {
+      "number": 1257,
+      "reason": "not checked: 12 pairs were already found"
+    },
+    {
+      "number": 1256,
+      "reason": "4 changed lines, outside 10 to 300"
+    },
+    {
+      "number": 1255,
+      "reason": "not checked: 12 pairs were already found"
+    },
+    {
+      "number": 1254,
+      "reason": "not checked: 12 pairs were already found"
+    },
+    {
+      "number": 1253,
+      "reason": "not checked: 12 pairs were already found"
+    },
+    {
+      "number": 1250,
+      "reason": "not checked: 12 pairs were already found"
+    },
+    {
+      "number": 1249,
+      "reason": "not checked: 12 pairs were already found"
+    },
+    {
+      "number": 1248,
+      "reason": "not checked: 12 pairs were already found"
+    },
+    {
+      "number": 1247,
+      "reason": "not checked: 12 pairs were already found"
+    },
+    {
+      "number": 1246,
+      "reason": "not checked: 12 pairs were already found"
+    },
+    {
+      "number": 1245,
+      "reason": "not checked: 12 pairs were already found"
+    },
+    {
+      "number": 1244,
+      "reason": "not checked: 12 pairs were already found"
+    },
+    {
+      "number": 1243,
+      "reason": "changes no Python source"
+    },
+    {
+      "number": 1242,
+      "reason": "not checked: 12 pairs were already found"
+    },
+    {
+      "number": 1241,
+      "reason": "not checked: 12 pairs were already found"
+    },
+    {
+      "number": 1240,
+      "reason": "not checked: 12 pairs were already found"
+    },
+    {
+      "number": 1238,
+      "reason": "not checked: 12 pairs were already found"
+    },
+    {
+      "number": 1236,
+      "reason": "not checked: 12 pairs were already found"
+    },
+    {
+      "number": 1235,
+      "reason": "2 changed lines, outside 10 to 300"
+    },
+    {
+      "number": 1234,
+      "reason": "not checked: 12 pairs were already found"
+    },
+    {
+      "number": 1232,
+      "reason": "not checked: 12 pairs were already found"
+    },
+    {
+      "number": 1230,
+      "reason": "4 changed lines, outside 10 to 300"
+    },
+    {
+      "number": 1229,
+      "reason": "changes no Python source"
+    },
+    {
+      "number": 1228,
+      "reason": "changes no Python source"
+    },
+    {
+      "number": 1227,
+      "reason": "changes no Python source"
+    },
+    {
+      "number": 1226,
+      "reason": "changes no Python source"
+    },
+    {
+      "number": 1225,
+      "reason": "not checked: 12 pairs were already found"
+    },
+    {
+      "number": 1224,
+      "reason": "not checked: 12 pairs were already found"
+    },
+    {
+      "number": 1223,
+      "reason": "6 changed lines, outside 10 to 300"
+    },
+    {
+      "number": 1222,
+      "reason": "changes no Python source"
+    },
+    {
+      "number": 1219,
+      "reason": "not checked: 12 pairs were already found"
+    },
+    {
+      "number": 1218,
+      "reason": "not checked: 12 pairs were already found"
+    },
+    {
+      "number": 1217,
+      "reason": "5 changed lines, outside 10 to 300"
+    },
+    {
+      "number": 1216,
+      "reason": "3 changed lines, outside 10 to 300"
+    },
+    {
+      "number": 1215,
+      "reason": "authored by a bot"
+    },
+    {
+      "number": 1214,
+      "reason": "authored by a bot"
+    },
+    {
+      "number": 1213,
+      "reason": "not checked: 12 pairs were already found"
+    },
+    {
+      "number": 1212,
+      "reason": "changes no Python source"
+    },
+    {
+      "number": 1211,
+      "reason": "8 changed lines, outside 10 to 300"
+    },
+    {
+      "number": 1209,
+      "reason": "not checked: 12 pairs were already found"
+    },
+    {
+      "number": 1208,
+      "reason": "not checked: 12 pairs were already found"
+    },
+    {
+      "number": 1207,
+      "reason": "9 changed lines, outside 10 to 300"
+    },
+    {
+      "number": 1206,
+      "reason": "not checked: 12 pairs were already found"
+    },
+    {
+      "number": 1129,
+      "reason": "not checked: 12 pairs were already found"
+    },
+    {
+      "number": 611,
+      "reason": "not checked: 12 pairs were already found"
+    },
+    {
+      "number": 608,
+      "reason": "changes no Python source"
+    }
+  ]
+}

@@ -1,0 +1,82 @@
+{
+  "model": "qwen3.5:9b",
+  "test_templates": false,
+  "weights_sha256": "02d45dc1cf451ba2475ac33b301c2dd8f985abe4c182ce04a1f2f5bf0260278d",
+  "ollama_version": "0.40.22",
+  "quantization": "Q4_K_M",
+  "temperature": 0.0,
+  "actions": 14,
+  "valid_after_repair": 14,
+  "valid_share": 1.0,
+  "endpoint_errors": 0,
+  "reproduced": 1,
+  "twins": 3,
+  "outcome": "go",
+  "results": [
+    {
+      "name": "parse_version",
+      "actions": [
+        "write_test",
+        "run_test",
+        "conclude"
+      ],
+      "valid": 3,
+      "invalid": 0,
+      "errors": 0,
+      "test_runs": 1,
+      "conclusion": "regression: The PR changes break handling of 2-part versions (like '1.2') by always trying to unpack 3 parts, which is a regression from the base that handled missing patch as 0.",
+      "reproduced": false,
+      "gate": null,
+      "last_run": "head 0/3/0, base 0/3/0 (pass/fail/error), innermost head frame ('mod.py', 5)",
+      "last_test": "import sys\nsys.path.insert(0, '.')\nfrom mod import parse_version\n\ndef test_parse_version_two_parts():\n    \"\"\"Test that versions with 2 parts work (like '1.2').\"\"\"\n    # This should work on base but might fail on head\n    result = parse_version('1.2')\n    assert result == (1, 2, 0)\n\ndef test_parse_version_three_parts():\n    \"\"\"Test that versions with 3 parts work.\"\"\"\n    result = parse_version('1.2.3')\n    assert result == (1, 2, 3)\n\ndef test_parse_version_with_v_prefix():\n    \"\"\"Test that 'v' prefix is handled.\"\"\"\n    result = parse_version('v1.2.3')\n    assert result == (1, 2, 3)\n\ndef test_parse_version_two_parts_with_v():\n    \"\"\"Test v prefix with 2 parts.\"\"\"\n    result = parse_version('v1.2')\n    assert result == (1, 2, 0)",
+      "input_tokens": 3396,
+      "output_tokens": 1323,
+      "seconds": 42.5
+    },
+    {
+      "name": "chunked",
+      "actions": [
+        "write_test",
+        "run_test",
+        "conclude"
+      ],
+      "valid": 3,
+      "invalid": 0,
+      "errors": 0,
+      "test_runs": 1,
+      "conclusion": "regression: tests pass on base but fail on head, showing that the changed range bound causes some items to be dropped from the output",
+      "reproduced": true,
+      "gate": "regression",
+      "last_run": "head 0/3/0, base 3/0/0 (pass/fail/error), innermost head frame ('test_revi.py', 13)",
+      "last_test": "import pytest\nfrom mod import chunked\n\ndef test_chunked_basic():\n    items = [1, 2, 3, 4, 5]\n    result = chunked(items, 2)\n    assert len(result) == 3\n    assert result == [[1, 2], [3, 4], [5]]\n\ndef test_chunked_last_element():\n    items = [1, 2, 3, 4, 5]\n    result = chunked(items, 3)\n    assert len(result) == 2\n    assert result == [[1, 2, 3], [4, 5]]\n\ndef test_chunked_single_element():\n    items = [1, 2, 3]\n    result = chunked(items, 1)\n    assert result == [[1], [2], [3]]\n\ndef test_chunked_exact_size():\n    items = [1, 2, 3, 4, 5, 6]\n    result = chunked(items, 2)\n    assert result == [[1, 2], [3, 4], [5, 6]]",
+      "input_tokens": 2676,
+      "output_tokens": 1425,
+      "seconds": 40.2
+    },
+    {
+      "name": "mean",
+      "actions": [
+        "read_symbol",
+        "write_test",
+        "run_test",
+        "write_test",
+        "write_test",
+        "write_test",
+        "write_test",
+        "write_test"
+      ],
+      "valid": 8,
+      "invalid": 0,
+      "errors": 0,
+      "test_runs": 1,
+      "conclusion": "abandoned: budget",
+      "reproduced": false,
+      "gate": null,
+      "last_run": "head 0/3/0, base 0/3/0 (pass/fail/error), innermost head frame ('mod.py', 4)",
+      "last_test": "import pytest\nfrom mod import mean\n\ndef test_mean_empty_list():\n    \"\"\"Test that empty input returns None (base behavior).\"\"\"\n    assert mean([]) is None\n\ndef test_mean_all_none_values():\n    \"\"\"Test that all-None values should return None, not crash.\"\"\"\n    # Base should return None\n    from mod import mean as base_mean\n    \n    # Test on base\n    result_base = base_mean([None, None, None])\n    assert result_base is None\n    \n    # Test on head - this will likely crash\n    try:\n        result_head = mean([None, None, None])\n        # If we get here without exception, check the value\n        if result_head is not None:\n            pytest.fail(f\"Head returned {result_head} instead of None\")\n    except ZeroDivisionError:\n        pytest.fail(\"Head crashed with ZeroDivisionError on all-None input\")\n\ndef test_mean_mixed_values():\n    \"\"\"Test that mixed values work correctly.\"\"\"\n    assert mean([1, 2, 3]) == 2.0\n    assert mean([1, None, 3]) == 2.0  # Should filter out None",
+      "input_tokens": 16152,
+      "output_tokens": 5093,
+      "seconds": 133.3
+    }
+  ]
+}
