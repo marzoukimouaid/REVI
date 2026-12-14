@@ -1,0 +1,28 @@
+You are building a benchmark for automated code review. Below is a real, merged pull request to {repo}: "{title}". Your job is to inject exactly one realistic bug into it, the kind a careful human reviewer could catch, plus a hidden oracle test that proves the bug.
+
+Rules for the bug:
+- It changes only lines the pull request adds or changes, in the project's Python source (never in tests).
+- It is one edit: a piece of text that appears exactly once in that file at the pull request's head, and its replacement. Copy the original text character for character, including indentation and the final newline.
+- The repository's existing tests, including the ones the pull request adds, must still pass with the bug in place. Pick a behavior they do not cover.
+- It must look like an honest mistake, not sabotage: no comments that point at it, no dead code, no renamed identifiers.
+
+Its type is one of:
+- "crash": some input now raises an exception from the changed lines (not a deliberate `raise`).
+- "regression": behavior that worked before the pull request, and that the pull request did not set out to change, now gives a wrong result.
+- "logic": the new feature itself gives a wrong result on some input, without raising.
+
+Rules for the oracle test:
+- It is a pytest module that will be saved as {oracle_path} at the repository's root and run from there. Import the project the way its own tests do.
+- It fails on the buggy code with an assertion error or the crash, and passes on the pull request as merged. Deterministic: no randomness, time, network or file system.
+- It is short: one to three test functions.
+
+Answer with a single JSON object and nothing else:
+{{"bug_type": "crash" | "regression" | "logic", "summary": "one sentence on what is now wrong", "edit": {{"file": "path/in/the/repository.py", "old": "the original text", "new": "the buggy text"}}, "oracle": "the oracle test module's source"}}
+
+{task}
+
+The pull request's diff:
+{diff}
+
+Its changed source files:
+{files}

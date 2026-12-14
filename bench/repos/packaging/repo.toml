@@ -1,0 +1,8 @@
+# packaging: parsing edge cases (D-15). `revi mine bench/repos/packaging` writes pairs.json here.
+github = "pypa/packaging"
+merged_since = 2026-06-01
+source = ["src/packaging/"]  # the project's own code; test modules never count
+# The image has the build backend and the test dependencies: nothing is downloaded per commit.
+install = "pip install --no-deps --no-build-isolation --no-index -e ."
+test = "python -m pytest -q"  # the whole suite, about 30 s
+time_limit_s = 900
