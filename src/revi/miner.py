@@ -170,7 +170,7 @@ def list_candidates(http: httpx2.Client, spec: RepoSpec) -> tuple[list[Candidate
         path = f"/repos/{spec.github}/pulls/{pull.number}/files"
         files = list(_pages(http, path, {"per_page": 100}, _File))
         lines = sum(file.additions + file.deletions for file in files)
-        if not any(_is_source(file.filename, spec) for file in files):
+        if not any(is_source(file.filename, spec) for file in files):
             reason = "changes no Python source"
         elif not MIN_LINES <= lines <= MAX_LINES:
             reason = f"{lines} changed lines, outside {MIN_LINES} to {MAX_LINES}"
@@ -299,7 +299,7 @@ def _origin(url: httpx2.URL) -> tuple[str, str, int | None]:
     return url.scheme, url.host, url.port
 
 
-def _is_source(path: str, spec: RepoSpec) -> bool:
+def is_source(path: str, spec: RepoSpec) -> bool:
     """A .py file of the project's own code: under a source prefix, and not a test module."""
     parts = PurePosixPath(path).parts
     name = parts[-1]

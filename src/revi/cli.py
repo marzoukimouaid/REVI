@@ -1,7 +1,9 @@
 """The revi command: `revi api` serves the API, `revi migrate` brings the schema up to date,
 `revi llm` asks the configured model one question and records the call, `revi execute` runs a
 bundle of tests in Docker against a local clone and prints the results, `revi mine` finds a
-benchmark repository's runnable pull requests and writes them to its pairs.json.
+benchmark repository's runnable pull requests and writes them to its pairs.json, `revi twins`
+builds and validates a buggy twin for each of them, and `revi twins-review` records the owner's
+accept or reject for each validated twin.
 
 Settings are loaded before anything else, so a missing or unsafe setting stops the process
 with a readable message and exit status 2.
@@ -20,7 +22,7 @@ import psycopg
 import uvicorn
 from pydantic import BaseModel, ValidationError
 
-from revi import db, miner
+from revi import db, miner, twins
 from revi.api import create_app
 from revi.config import ConfigError, Settings, load_settings
 from revi.executor import Bundle, DockerExecutor, ExecutionError
@@ -163,6 +165,120 @@ def _mine_arguments(parser: argparse.ArgumentParser) -> None:
     )
 
 
+def _twins(_: Settings, args: argparse.Namespace) -> int:
+    directory = Path(args.repo)
+    try:
+        spec = miner.load_spec(directory)
+        found = miner.PairsFile.model_validate_json((directory / "pairs.json").read_bytes())
+        made = twins.load_twins(directory / "twins.json")
+        oracles = twins.load_oracles(_oracles_path(args))
+    except miner.MinerError as error:
+        print(error, file=sys.stderr)
+        return 2
+    except (OSError, ValidationError) as error:
+        reading = f"REVI cannot read the pairs, twins or oracles of {directory}."
+        print(f"{reading}\n{error}", file=sys.stderr)
+        return 2
+    clone = Path(args.clones).expanduser() / spec.github
+    if not (clone / ".git").exists():
+        print(f"REVI cannot find the clone in {clone}: run revi mine first", file=sys.stderr)
+        return 2
+    executor = DockerExecutor(clone, found.image)
+    for pair in found.pairs:
+        earlier = [twin for twin in made if twin.pair == pair.number]
+        if (args.pair is not None and pair.number != args.pair) or any(
+            twin.status in ("validated", "accepted") for twin in earlier
+        ):
+            continue
+        mutant = None
+        if args.mutate:
+            # Each run tries the next mutant, so a rejected one is never proposed again.
+            tried = sum(twin.source == "mutation" for twin in earlier)
+            choices = twins.mutants(clone, spec, pair)
+            if tried >= len(choices):
+                log.info("pull request %d has no mutant left", pair.number)
+                continue
+            mutant = choices[tried]
+        log.info("proposing a twin for pull request %d", pair.number)
+        try:
+            prompt = twins.prompt_for(clone, spec, pair, mutant)
+            proposal = twins.parse_proposal(twins.ask_claude(prompt))
+        except twins.TwinError as error:
+            log.error("no twin for pull request %d: %s", pair.number, error)
+            if error.detail:
+                print(error.detail, file=sys.stderr)  # Claude's words: never in the logs
+            continue
+        if mutant is not None:
+            proposal = proposal.model_copy(update={"edit": mutant})
+        twin_id = f"{pair.number}-{len(earlier) + 1}"
+        try:
+            sha, lines = twins.build_twin(clone, spec, pair, twin_id, proposal.edit)
+            reason = twins.validate(executor, spec, pair.head, sha, proposal.oracle)
+        except twins.TwinError as error:
+            sha, lines, reason = None, [], str(error)
+        made.append(
+            twins.Twin(
+                id=twin_id,
+                pair=pair.number,
+                source="claude" if mutant is None else "mutation",
+                bug_type=proposal.bug_type,
+                summary=proposal.summary,
+                edit=proposal.edit,
+                sha=sha,
+                lines=lines,
+                status="validated" if reason is None else "invalid",
+                reason=reason,
+            )
+        )
+        oracles[twin_id] = proposal.oracle
+        # Saved after every twin: a run takes minutes per pull request.
+        twins.save_json(directory / "twins.json", twins.TWINS.dump_python(made, mode="json"))
+        twins.save_json(_oracles_path(args), oracles)
+        log.info("twin %s: %s", twin_id, reason or "validated")
+    return 0
+
+
+def _twins_arguments(parser: argparse.ArgumentParser) -> None:
+    _twins_review_arguments(parser)
+    parser.add_argument("--pair", type=int, help="only this pull request")
+    parser.add_argument(
+        "--mutate", action="store_true", help="inject a mutation instead of Claude's bug"
+    )
+    parser.add_argument(
+        "--clones", default="~/.cache/revi/clones", help="where revi mine cloned the repositories"
+    )
+
+
+def _twins_review(_: Settings, args: argparse.Namespace) -> int:
+    path = Path(args.repo) / "twins.json"
+    try:
+        made = twins.load_twins(path)
+        oracles = twins.load_oracles(_oracles_path(args))
+    except (OSError, ValidationError) as error:
+        print(f"REVI cannot read the twins or oracles.\n{error}", file=sys.stderr)
+        return 2
+
+    def save(reviewed: list[twins.Twin]) -> None:
+        twins.save_json(path, twins.TWINS.dump_python(reviewed, mode="json"))
+
+    try:
+        twins.review(made, oracles, input, save)
+    except (EOFError, KeyboardInterrupt):
+        print()  # every answer given so far is saved
+    return 0
+
+
+def _twins_review_arguments(parser: argparse.ArgumentParser) -> None:
+    parser.add_argument("repo", help="the repository's directory, holding pairs.json")
+    parser.add_argument(
+        "--oracles", default="bench/oracles", help="where the hidden oracle tests are kept"
+    )
+
+
+def _oracles_path(args: argparse.Namespace) -> Path:
+    return Path(args.oracles) / f"{Path(args.repo).resolve().name}.json"
+
+
 class Command(NamedTuple):
     help: str
     run: Callable[[Settings, argparse.Namespace], int]
@@ -177,6 +293,12 @@ COMMANDS = {
         "run a bundle in Docker against a local clone", _execute, _execute_arguments
     ),
     "mine": Command("find a benchmark repository's runnable pull requests", _mine, _mine_arguments),
+    "twins": Command(
+        "build and validate a buggy twin for each pull request", _twins, _twins_arguments
+    ),
+    "twins-review": Command(
+        "accept or reject each validated twin by hand", _twins_review, _twins_review_arguments
+    ),
 }
 
 
